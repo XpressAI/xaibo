@@ -9,10 +9,6 @@ import logging
 logger = logging.getLogger(__name__)
 
 
-def _json_safe(value):
-    """Coerce a tool result into JSON-serializable form"""
-    return json.loads(json.dumps(value, default=repr))
-
 class SimpleToolOrchestrator(TextMessageHandlerProtocol):
     """
     A text message handler that uses tools with increasing stress levels on failures.
@@ -150,24 +146,26 @@ class SimpleToolOrchestrator(TextMessageHandlerProtocol):
                         error = str(e)
 
                     if success:
-                        tool_results.append({
+                        tool_response = {
                             "id": tool_call.id,
                             "name": tool_name,
-                            "result": json.dumps(result, default=repr)
-                        })
+                            "result": json.dumps(result, ensure_ascii=False, default=repr)
+                        }
                     else:
-                        tool_results.append({
+                        tool_response = {
                             "id": tool_call.id,
                             "name": tool_name,
                             "error": f"Error: {error}"
-                        })
+                        }
                         stress_level += 0.1
+                    
+                    tool_results.append(tool_response)
 
                     await self._emit_event(ToolResultEvent(
                         id=tool_call.id,
                         name=tool_name,
                         success=success,
-                        result=_json_safe(result),
+                        result=result,
                         error=error
                     ))
 

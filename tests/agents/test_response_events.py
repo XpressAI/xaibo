@@ -218,4 +218,4 @@ async def test_tool_result_event_is_json_serializable():
     tool_result = next(e for e in response.events if e.type == "tool_result")
     # Non-JSON-serializable values are coerced (via repr), so events can go on the wire
     tool_result.model_dump_json()
-    assert "2026" in tool_result.result["at"]
+    assert 2026 == tool_result.result["at"].year
